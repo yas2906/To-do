@@ -1,0 +1,30 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isValidTask(task) {
+      return task.title is string 
+          && task.title.size() > 0 
+          && task.title.size() <= 200
+          && task.completed is bool
+          && task.priority is string
+          && (task.priority == 'High' || task.priority == 'Medium' || task.priority == 'Low')
+          && task.category is string
+          && (task.desc == null || task.desc is string)
+          && (task.dueDate == null || task.dueDate is string)
+          && (task.order is int || task.order is float)
+          && task.userId == request.auth.uid;
+    }
+    
+    match /tasks/{taskId} {
+      allow read: if request.auth != null && resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null 
+                    && request.resource.data.keys().hasAll(['title', 'completed', 'priority', 'category', 'userId'])
+                    && isValidTask(request.resource.data);
+      allow update: if request.auth != null 
+                    && resource.data.userId == request.auth.uid 
+                    && isValidTask(request.resource.data);
+      allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+    }
+  }
+}

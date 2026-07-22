@@ -1,0 +1,6 @@
+{
+  "name": "To-Do List",
+  "description": "A premium, aesthetic, and fully responsive To-Do List web application featuring pastel themes, glassmorphic styling, dark mode, statistics, search, filtering, and drag-and-drop task reordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

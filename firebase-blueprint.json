@@ -1,0 +1,27 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "A to-do item in the task list",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "priority": { "type": "string" },
+        "dueDate": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "desc": { "type": "string" },
+        "category": { "type": "string" },
+        "order": { "type": "number" },
+        "userId": { "type": "string" }
+      },
+      "required": ["title", "completed", "priority", "category", "userId"]
+    }
+  },
+  "firestore": {
+    "tasks": {
+      "schema": "Task",
+      "description": "Collection of tasks"
+    }
+  }
+}

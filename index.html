@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Serene To-Do List</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <!-- Main Style -->
+    <link rel="stylesheet" href="/src/style.css">
+    <script>
+      if (localStorage.getItem('serene_logged_in') === 'true') {
+        document.documentElement.classList.add('auth-loading');
+      }
+    </script>
+    <style>
+      html.auth-loading #auth-wrapper {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body class="light-mode transition-colors duration-500">
+    <!-- Ambient Background Blobs -->
+    <div class="blob-container" id="blob-container">
+      <div class="blob blob-lavender"></div>
+      <div class="blob blob-pink"></div>
+      <div class="blob blob-mint"></div>
+      <div class="blob blob-blue"></div>
+      <div class="blob blob-peach"></div>
+    </div>
+
+    <!-- Beautiful Auth Container -->
+    <div class="auth-wrapper" id="auth-wrapper">
+      <div class="auth-card glass-card scale-up-animation">
+        <div class="auth-header">
+          <div class="logo flex justify-center mb-2">
+            <span class="logo-accent">serene</span>
+            <span class="logo-dot">.</span>
+          </div>
+          <h2 class="auth-title font-sans" id="auth-title">Welcome to Serene Space</h2>
+          <p class="auth-subtitle" id="auth-subtitle">A peaceful place to organize and achieve your daily goals.</p>
+        </div>
+
+        <!-- Auth Tabs -->
+        <div class="auth-tabs" id="auth-tabs">
+          <button id="tab-login" class="auth-tab active ripple">Sign In</button>
+          <button id="tab-register" class="auth-tab ripple">Register</button>
+        </div>
+
+        <!-- Auth Form -->
+        <form id="auth-form" class="task-form mt-4">
+          <div class="form-group">
+            <label for="auth-email" class="form-label">Email Address</label>
+            <div class="input-icon-wrapper">
+              <input type="email" id="auth-email" class="form-input" placeholder="e.g., peace@serene.com" required autocomplete="email">
+              <i class="fa-regular fa-envelope input-icon"></i>
+            </div>
+          </div>
+
+          <div class="form-group" id="password-group">
+            <div class="flex justify-between items-center mb-1" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <label for="auth-password" class="form-label" style="margin-bottom: 0;">Password</label>
+              <button type="button" id="forgot-password-link" style="background: none; border: none; font-size: 0.75rem; color: var(--text-lavender); cursor: pointer; padding: 0; font-family: var(--font-sans); font-weight: 500; transition: opacity var(--transition-fast);" class="hover:opacity-80">Forgot Password?</button>
+            </div>
+            <div class="input-icon-wrapper">
+              <input type="password" id="auth-password" class="form-input" placeholder="••••••••" required autocomplete="current-password">
+              <i class="fa-solid fa-lock input-icon"></i>
+            </div>
+          </div>
+
+          <button type="submit" id="auth-submit-btn" class="modal-btn-primary w-full ripple mt-4">Sign In 🌸</button>
+        </form>
+
+        <!-- Back to Sign In for Forgot Password -->
+        <div id="forgot-back-container" class="hidden text-center mt-4" style="margin-top: 16px; text-align: center;">
+          <button type="button" id="forgot-back-btn" style="background: none; border: none; font-size: 0.78rem; color: var(--text-muted); cursor: pointer; padding: 4px; font-family: var(--font-sans); font-weight: 500; transition: color var(--transition-fast);">
+            <i class="fa-solid fa-arrow-left" style="margin-right: 4px;"></i> Back to Sign In
+          </button>
+        </div>
+
+        <!-- Divider -->
+        <div class="auth-divider" id="auth-divider">
+          <span>or plan with</span>
+        </div>
+
+        <!-- Social Buttons -->
+        <div class="social-login-row" id="social-login-row">
+          <button id="btn-google-login" class="social-btn ripple">
+            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google logo" class="google-logo">
+            <span>Google</span>
+          </button>
+          <button id="btn-anonymous-login" class="social-btn ripple">
+            <i class="fa-solid fa-user-secret mr-2"></i>
+            <span>Guest</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App Container -->
+    <main class="app-container hidden" id="app-card">
+      
+      <!-- Top Navigation Header -->
+      <header class="app-nav">
+        <div class="logo">
+          <span class="logo-accent">serene</span>
+          <span class="logo-dot">.</span>
+        </div>
+        <div class="nav-controls">
+          <!-- User Profile Area -->
+          <div id="user-profile-header" class="user-profile-header hidden">
+            <span id="user-email-text" class="user-email"></span>
+            <button id="logout-btn" class="nav-btn ripple" title="Sign Out" aria-label="Sign Out">
+              <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </button>
+          </div>
+          <!-- Dark Mode Toggle -->
+          <button id="theme-toggle" class="nav-btn ripple" title="Toggle Aesthetic Theme" aria-label="Toggle dark mode">
+            <i class="fa-regular fa-moon theme-icon-dark"></i>
+            <i class="fa-regular fa-sun theme-icon-light hidden"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero Header Section -->
+      <section class="hero-section glass-card" id="hero-header">
+        <div class="hero-content">
+          <div class="hero-text-area">
+            <h1 class="hero-title">
+              <span id="greeting-text">Good Morning</span> <span class="emoji">🌸</span>
+            </h1>
+            <p class="hero-subtitle">Stay organized and enjoy your day.</p>
+            <div class="hero-date" id="current-date">Thursday, July 2, 2026</div>
+            
+            <!-- Progress Section inside Hero -->
+            <div class="hero-progress-container">
+              <div class="progress-info">
+                <span class="progress-label">Today's Progress</span>
+                <span class="progress-percent" id="progress-percentage-text">0%</span>
+              </div>
+              <div class="progress-bar-wrapper">
+                <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Animated Header Illustration -->
+          <div class="hero-illustration-container">
+            <svg class="hero-illustration" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Background glowing circles -->
+              <circle cx="100" cy="100" r="80" fill="url(#hero-circle-grad)" opacity="0.6"/>
+              <g class="float-animation-slow">
+                <!-- Main Notebook / Planner Base -->
+                <rect x="55" y="45" width="90" height="110" rx="16" fill="white" stroke="#E2E8F0" stroke-width="4" class="card-shadow-heavy"/>
+                <rect x="55" y="45" width="20" height="110" rx="0" fill="#B8C0FF" opacity="0.8"/>
+                <!-- Notebook Coils -->
+                <circle cx="55" cy="60" r="5" fill="#94A3B8" />
+                <circle cx="55" cy="80" r="5" fill="#94A3B8" />
+                <circle cx="55" cy="100" r="5" fill="#94A3B8" />
+                <circle cx="55" cy="120" r="5" fill="#94A3B8" />
+                <circle cx="55" cy="140" r="5" fill="#94A3B8" />
+                
+                <!-- Lines / Checklist -->
+                <line x1="85" y1="70" x2="130" y2="70" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+                <line x1="85" y1="90" x2="130" y2="90" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+                <line x1="85" y1="110" x2="120" y2="110" stroke="#E2E8F0" stroke-width="4" stroke-linecap="round"/>
+                
+                <!-- Aesthetic Checkmarks -->
+                <circle cx="125" cy="110" r="8" fill="#CDEAC0"/>
+                <path d="M122 110L124.5 112.5L128 108" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                
+                <!-- Floating Cherry Blossom Flower -->
+                <g transform="translate(145, 65)">
+                  <g class="spin-animation-slow">
+                    <path d="M0 -10 C-4 -4, -10 -4, -10 0 C-10 4, -4 4, 0 10 C4 4, 10 4, 10 0 C10 -4, 4 -4, 0 -10 Z" fill="#FFD6E8"/>
+                    <circle cx="0" cy="0" r="3" fill="#FFF4C2"/>
+                  </g>
+                </g>
+              </g>
+              
+              <!-- Definitions for gradients -->
+              <defs>
+                <radialGradient id="hero-circle-grad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" transform="translate(100 100) rotate(90) scale(80)">
+                  <stop offset="0%" stop-color="#FFD6E8" stop-opacity="0.5"/>
+                  <stop offset="50%" stop-color="#B8C0FF" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#FFF9FB" stop-opacity="0"/>
+                </radialGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grid Layout for Stats & Main Planner -->
+      <div class="bento-grid">
+        
+        <!-- Left Sidebar: Form & Stats -->
+        <div class="bento-col-left">
+          
+          <!-- Add Task Card -->
+          <div class="glass-card bento-card p-6" id="add-task-card">
+            <h2 class="section-title"><i class="fa-regular fa-calendar-plus mr-2 font-lavender"></i>Create New Task</h2>
+            
+            <form id="task-form" class="task-form" autocomplete="off">
+              <!-- Task Title -->
+              <div class="form-group">
+                <label for="task-title" class="form-label">What needs to be done?</label>
+                <input type="text" id="task-title" class="form-input" placeholder="e.g., Design moodboard..." required>
+              </div>
+
+              <!-- Task Description -->
+              <div class="form-group">
+                <label for="task-desc" class="form-label">Notes (optional)</label>
+                <textarea id="task-desc" class="form-input textarea" placeholder="Add some details..." rows="2"></textarea>
+              </div>
+
+              <!-- Category Grid -->
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <div class="category-pill-selector">
+                  <input type="radio" name="task-category" id="cat-work" value="Work" checked class="hidden-radio">
+                  <label for="cat-work" class="cat-pill badge-work"><i class="fa-solid fa-briefcase mr-1"></i>Work</label>
+
+                  <input type="radio" name="task-category" id="cat-study" value="Study" class="hidden-radio">
+                  <label for="cat-study" class="cat-pill badge-study"><i class="fa-solid fa-book mr-1"></i>Study</label>
+
+                  <input type="radio" name="task-category" id="cat-personal" value="Personal" class="hidden-radio">
+                  <label for="cat-personal" class="cat-pill badge-personal"><i class="fa-solid fa-house mr-1"></i>Personal</label>
+
+                  <input type="radio" name="task-category" id="cat-shopping" value="Shopping" class="hidden-radio">
+                  <label for="cat-shopping" class="cat-pill badge-shopping"><i class="fa-solid fa-cart-shopping mr-1"></i>Shop</label>
+
+                  <input type="radio" name="task-category" id="cat-fitness" value="Fitness" class="hidden-radio">
+                  <label for="cat-fitness" class="cat-pill badge-fitness"><i class="fa-solid fa-dumbbell mr-1"></i>Fit</label>
+
+                  <input type="radio" name="task-category" id="cat-others" value="Others" class="hidden-radio">
+                  <label for="cat-others" class="cat-pill badge-others"><i class="fa-solid fa-heart mr-1"></i>Other</label>
+                </div>
+              </div>
+
+              <!-- Priority & Due Date (Flex Row) -->
+              <div class="form-row">
+                <!-- Priority Selector -->
+                <div class="form-group flex-1">
+                  <label class="form-label">Priority</label>
+                  <div class="priority-selector">
+                    <input type="radio" name="task-priority" id="pri-low" value="Low" checked class="hidden-radio">
+                    <label for="pri-low" class="pri-btn pri-low" title="Low Priority">Low</label>
+
+                    <input type="radio" name="task-priority" id="pri-med" value="Medium" class="hidden-radio">
+                    <label for="pri-med" class="pri-btn pri-med" title="Medium Priority">Med</label>
+
+                    <input type="radio" name="task-priority" id="pri-high" value="High" class="hidden-radio">
+                    <label for="pri-high" class="pri-btn pri-high" title="High Priority">High</label>
+                  </div>
+                </div>
+
+                <!-- Due Date Picker -->
+                <div class="form-group flex-1">
+                  <label for="task-date" class="form-label">Due Date</label>
+                  <div class="date-input-wrapper">
+                    <input type="date" id="task-date" class="form-input date-input">
+                    <i class="fa-regular fa-calendar date-icon"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Submit button -->
+              <button type="submit" id="add-task-btn" class="submit-btn ripple">
+                <span>Plan This Day 🌸</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Statistics Cards Grid -->
+          <div class="stats-grid-container">
+            <!-- Total Tasks Card -->
+            <div class="glass-card stat-card stat-total">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-list-check"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Total Tasks</span>
+                <span class="stat-number" id="stats-total">0</span>
+              </div>
+            </div>
+
+            <!-- Completed Card -->
+            <div class="glass-card stat-card stat-completed">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Completed</span>
+                <span class="stat-number" id="stats-completed">0</span>
+              </div>
+            </div>
+
+            <!-- Pending Card -->
+            <div class="glass-card stat-card stat-pending">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-hourglass-half"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Pending</span>
+                <span class="stat-number" id="stats-pending">0</span>
+              </div>
+            </div>
+
+            <!-- Completion Rate Card -->
+            <div class="glass-card stat-card stat-rate">
+              <div class="stat-icon-wrapper">
+                <i class="fa-solid fa-chart-pie"></i>
+              </div>
+              <div class="stat-content">
+                <span class="stat-label">Completion %</span>
+                <span class="stat-number" id="stats-rate">0%</span>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Right Sidebar: Task List, Search & Filters -->
+        <div class="bento-col-right">
+          
+          <!-- Filters & Search Toolbar -->
+          <div class="glass-card toolbar-card">
+            
+            <!-- Search Input -->
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="task-search" placeholder="Search tasks..." class="search-input">
+              <button id="clear-search" class="clear-search-btn hidden" title="Clear Search">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <!-- Filter Categories Row -->
+            <div class="filter-row">
+              <!-- Task State Filters -->
+              <div class="state-filters">
+                <button class="filter-btn active" data-filter="all" id="filter-all">
+                  All <span class="filter-count" id="count-all">0</span>
+                </button>
+                <button class="filter-btn" data-filter="active" id="filter-active">
+                  Active <span class="filter-count" id="count-active">0</span>
+                </button>
+                <button class="filter-btn" data-filter="completed" id="filter-completed">
+                  Completed <span class="filter-count" id="count-completed">0</span>
+                </button>
+              </div>
+
+              <!-- Quick Sort Options -->
+              <div class="sort-selector">
+                <span class="sort-label">Sort by:</span>
+                <select id="task-sort" class="sort-select">
+                  <option value="custom">My Order</option>
+                  <option value="dueDate">Due Date</option>
+                  <option value="priority">Priority</option>
+                  <option value="alphabetical">A - Z</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Quick Category Filter Pills -->
+            <div class="category-filters-row">
+              <span class="cat-filter-label">Categories:</span>
+              <div class="cat-filters" id="category-filters">
+                <button class="cat-filter-btn active" data-category="all">All</button>
+                <button class="cat-filter-btn" data-category="Work"><i class="fa-solid fa-briefcase text-xs mr-1"></i>Work</button>
+                <button class="cat-filter-btn" data-category="Study"><i class="fa-solid fa-book text-xs mr-1"></i>Study</button>
+                <button class="cat-filter-btn" data-category="Personal"><i class="fa-solid fa-house text-xs mr-1"></i>Personal</button>
+                <button class="cat-filter-btn" data-category="Shopping"><i class="fa-solid fa-cart-shopping text-xs mr-1"></i>Shop</button>
+                <button class="cat-filter-btn" data-category="Fitness"><i class="fa-solid fa-dumbbell text-xs mr-1"></i>Fit</button>
+                <button class="cat-filter-btn" data-category="Others"><i class="fa-solid fa-heart text-xs mr-1"></i>Other</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task Container -->
+          <div class="task-list-outer-container">
+            <div class="drag-hint" id="drag-hint">
+              <i class="fa-solid fa-arrows-up-down mr-1"></i> Drag and drop tasks to reorder
+            </div>
+            
+            <ul class="task-list" id="task-list">
+              <!-- Tasks will be rendered dynamically here -->
+            </ul>
+
+            <!-- Empty State -->
+            <div class="empty-state hidden" id="empty-state">
+              <div class="empty-illustration-container">
+                <svg class="empty-illustration float-animation-slow" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Warm background glow -->
+                  <circle cx="100" cy="100" r="70" fill="url(#empty-glow-grad)" opacity="0.5"/>
+                  
+                  <!-- Floating sparkling particles -->
+                  <circle cx="50" cy="50" r="3" fill="#FFF4C2" class="float-animation-fast"/>
+                  <circle cx="150" cy="140" r="4" fill="#B8C0FF" class="float-animation-slow"/>
+                  <circle cx="160" cy="60" r="3" fill="#FFD6E8" class="float-animation-fast"/>
+                  <circle cx="40" cy="130" r="3.5" fill="#CDEAC0" class="float-animation-slow"/>
+
+                  <!-- Smiling clipboard character -->
+                  <rect x="65" y="55" width="70" height="90" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="3" class="card-shadow"/>
+                  <!-- Gold clip -->
+                  <rect x="85" y="47" width="30" height="12" rx="4" fill="#FFF4C2" stroke="#FBBF24" stroke-width="1.5"/>
+                  
+                  <!-- Gentle smiling face -->
+                  <circle cx="90" cy="90" r="3" fill="#64748B"/>
+                  <circle cx="110" cy="90" r="3" fill="#64748B"/>
+                  <path d="M96 98C98 100 102 100 104 98" stroke="#64748B" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Rosy pastel cheeks -->
+                  <circle cx="84" cy="93" r="3" fill="#FFD6E8"/>
+                  <circle cx="116" cy="93" r="3" fill="#FFD6E8"/>
+
+                  <!-- Floating cherry blossom petals -->
+                  <g class="float-animation-slow" transform="translate(130, 110)">
+                    <path d="M0 -5 C-2 -2, -5 -2, -5 0 C-5 2, -2 2, 0 5 C2 2, 5 2, 5 0 C5 -2, 2 -2, 0 -5 Z" fill="#FFD6E8"/>
+                  </g>
+                  <g class="float-animation-fast" transform="translate(60, 70)">
+                    <path d="M0 -4 C-1.5 -1.5, -4 -1.5, -4 0 C-4 1.5, -1.5 1.5, 0 4 C1.5 1.5, 4 1.5, 4 0 C4 -1.5, 1.5 -1.5, 0 -4 Z" fill="#B8C0FF"/>
+                  </g>
+                  
+                  <!-- Pencil laying next to it -->
+                  <g transform="translate(110, 125) rotate(-30)">
+                    <rect x="0" y="0" width="8" height="30" rx="2" fill="#FFE5D4" stroke="#FDA4AF" stroke-width="1"/>
+                    <path d="M0 0 L4 -6 L8 0 Z" fill="#FFF4C2"/>
+                    <path d="M3.5 -6 L4 -6 L4.5 -4 Z" fill="#64748B"/>
+                  </g>
+                  
+                  <defs>
+                    <radialGradient id="empty-glow-grad" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" transform="translate(100 100) rotate(90) scale(70)">
+                      <stop offset="0%" stop-color="#FFF4C2" stop-opacity="0.6"/>
+                      <stop offset="60%" stop-color="#FFD6E8" stop-opacity="0.3"/>
+                      <stop offset="100%" stop-color="#FFF9FB" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+                </svg>
+              </div>
+              <h3 class="empty-title">No tasks yet <span class="emoji">🌸</span></h3>
+              <p class="empty-subtitle">Let's plan something wonderful today.</p>
+              <button id="empty-add-btn" class="empty-btn ripple">Create a Task</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- Custom Floating Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Edit Task Modal overlay -->
+    <div class="modal-overlay hidden" id="edit-modal">
+      <div class="modal-content glass-card scale-up-animation">
+        <div class="modal-header">
+          <h3 class="modal-title"><i class="fa-regular fa-pen-to-square mr-2 font-lavender"></i>Edit Task</h3>
+          <button class="modal-close-btn" id="modal-close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="edit-form" class="task-form">
+          <input type="hidden" id="edit-task-id">
+          
+          <div class="form-group">
+            <label for="edit-task-title" class="form-label">Task Title</label>
+            <input type="text" id="edit-task-title" class="form-input" required>
+          </div>
+
+          <div class="form-group">
+            <label for="edit-task-desc" class="form-label">Notes (optional)</label>
+            <textarea id="edit-task-desc" class="form-input textarea" rows="2"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Category</label>
+            <div class="category-pill-selector">
+              <input type="radio" name="edit-task-category" id="edit-cat-work" value="Work" class="hidden-radio">
+              <label for="edit-cat-work" class="cat-pill badge-work"><i class="fa-solid fa-briefcase mr-1"></i>Work</label>
+
+              <input type="radio" name="edit-task-category" id="edit-cat-study" value="Study" class="hidden-radio">
+              <label for="edit-cat-study" class="cat-pill badge-study"><i class="fa-solid fa-book mr-1"></i>Study</label>
+
+              <input type="radio" name="edit-task-category" id="edit-cat-personal" value="Personal" class="hidden-radio">
+              <label for="edit-cat-personal" class="cat-pill badge-personal"><i class="fa-solid fa-house mr-1"></i>Personal</label>
+
+              <input type="radio" name="edit-task-category" id="edit-cat-shopping" value="Shopping" class="hidden-radio">
+              <label for="edit-cat-shopping" class="cat-pill badge-shopping"><i class="fa-solid fa-cart-shopping mr-1"></i>Shop</label>
+
+              <input type="radio" name="edit-task-category" id="edit-cat-fitness" value="Fitness" class="hidden-radio">
+              <label for="edit-cat-fitness" class="cat-pill badge-fitness"><i class="fa-solid fa-dumbbell mr-1"></i>Fit</label>
+
+              <input type="radio" name="edit-task-category" id="edit-cat-others" value="Others" class="hidden-radio">
+              <label for="edit-cat-others" class="cat-pill badge-others"><i class="fa-solid fa-heart mr-1"></i>Other</label>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label class="form-label">Priority</label>
+              <div class="priority-selector">
+                <input type="radio" name="edit-task-priority" id="edit-pri-low" value="Low" class="hidden-radio">
+                <label for="edit-pri-low" class="pri-btn pri-low">Low</label>
+
+                <input type="radio" name="edit-task-priority" id="edit-pri-med" value="Medium" class="hidden-radio">
+                <label for="edit-pri-med" class="pri-btn pri-med">Med</label>
+
+                <input type="radio" name="edit-task-priority" id="edit-pri-high" value="High" class="hidden-radio">
+                <label for="edit-pri-high" class="pri-btn pri-high">High</label>
+              </div>
+            </div>
+
+            <div class="form-group flex-1">
+              <label for="edit-task-date" class="form-label">Due Date</label>
+              <div class="date-input-wrapper">
+                <input type="date" id="edit-task-date" class="form-input date-input">
+                <i class="fa-regular fa-calendar date-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="modal-btn-secondary" id="modal-cancel">Cancel</button>
+            <button type="submit" class="modal-btn-primary ripple">Save Changes 🌸</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Account Not Found Modal Overlay -->
+    <div class="modal-overlay hidden" id="account-error-modal" style="display: flex; align-items: center; justify-content: center; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); z-index: 9999; transition: opacity 0.3s ease;">
+      <div class="modal-content error-modal-card scale-up-animation" style="max-width: 420px; width: 90%; text-align: center; padding: 32px 24px; border-radius: 24px;">
+        <div style="width: 64px; height: 64px; background: rgba(239, 68, 68, 0.1); color: #ef4444; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 1.75rem;">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 class="error-modal-text" style="font-size: 1.5rem; font-weight: 700; font-family: var(--font-sans); margin-bottom: 12px; text-align: center;">Account Not Found</h3>
+        <p class="error-modal-text" style="font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px; text-align: center;">
+          The account <span id="unregistered-email-display" class="error-modal-email" style="font-weight: 600; padding: 4px 10px; border-radius: 8px; word-break: break-all; display: inline-block; margin: 4px 0;"></span> does not exist. Please check the email address or register a new account.
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" class="modal-btn-primary ripple" id="btn-modal-go-register" style="width: 100%; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; text-align: center; display: flex; align-items: center; justify-content: center; border: none;">Register a New Account 🌸</button>
+          <button type="button" class="modal-btn-secondary error-modal-btn-secondary" id="btn-modal-close-error" style="width: 100%; padding: 12px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; text-align: center; display: flex; align-items: center; justify-content: center;">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main JavaScript Modules -->
+    <script type="module" src="/src/script.ts"></script>
+  </body>
+</html>
